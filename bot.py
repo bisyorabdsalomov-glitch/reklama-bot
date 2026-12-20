@@ -1,10 +1,27 @@
 import urllib.request
 import json
 import time
+import threading
+import os
+from http.server import HTTPServer, BaseHTTPRequestHandler
 
 TOKEN = "9173647609:AAFuw3uOK7Mo9m_544rfxPu7yHpQc0eQFYg"
 ADMIN_ID = 7894805881
 URL = "https://api." + "telegram.org/bot" + TOKEN + "/"
+
+class PingHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot ishlayapti!")
+    def log_message(self, format, *args):
+        pass
+
+def run_web():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), PingHandler).serve_forever()
+
+threading.Thread(target=run_web, daemon=True).start()
 
 def send(chat_id, text):
     data = json.dumps({"chat_id": chat_id, "text": text}).encode("utf-8")
